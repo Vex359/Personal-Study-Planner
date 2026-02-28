@@ -1,0 +1,272 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Planner XP</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-layer bg-layer-a"></div>
+  <div class="bg-layer bg-layer-b"></div>
+  <div class="bg-grid"></div>
+
+  <div class="app-shell">
+    <header class="hero card">
+      <div class="hero-main">
+        <p class="eyebrow">Gamified Semester Hub</p>
+        <h1>Study Planner XP</h1>
+        <p class="sub">Track coursework, habits, and milestones in one immersive dashboard.</p>
+        <div class="hero-tags">
+          <span class="tag">Assignments</span>
+          <span class="tag">Projects</span>
+          <span class="tag">Tests</span>
+          <span class="tag">Habits</span>
+          <span class="tag">Progress</span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="level-card">
+          <div class="level-row">
+            <div class="level-left">
+              <span id="levelLabel">Level 0</span>
+              <button type="button" id="newSemBtn" class="mini-btn">New Sem</button>
+              <button type="button" id="syncBtn" class="mini-btn" title="Sync to cloud">🔄</button>
+            </div>
+            <span id="xpLabel">0 / 100 XP</span>
+          </div>
+          <div class="xp-track"><div id="xpFill" class="xp-fill"></div></div>
+          <div class="streak-row">
+            <span id="streakLabel">Daily Streak: 0</span>
+            <span id="completionLabel">Today: 0%</span>
+          </div>
+        </div>
+
+        <div class="quick-stats">
+          <div class="stat-pill">
+            <small>Total Tasks</small>
+            <strong id="totalTasks">0</strong>
+          </div>
+          <div class="stat-pill">
+            <small>Overdue</small>
+            <strong id="overdueCount">0</strong>
+          </div>
+          <div class="stat-pill">
+            <small>Focus Score</small>
+            <strong id="focusScore">0</strong>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <section class="card panel upcoming">
+        <div class="panel-head panel-head-row">
+          <div>
+            <h2>Upcoming Work</h2>
+            <p>Assignments, projects, tests</p>
+          </div>
+          <button type="button" id="taskFilterToggle" class="icon-btn" aria-label="Filter upcoming work">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="taskFilterPanel" class="filter-panel hidden">
+          <div class="row">
+            <select id="taskFilterType" aria-label="Filter by type">
+              <option value="All">All Types</option>
+              <option value="Assignment">Assignment</option>
+              <option value="Project">Project</option>
+              <option value="Test">Test</option>
+            </select>
+            <select id="taskFilterPriority" aria-label="Filter by priority">
+              <option value="All">All Priorities</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+            <button type="button" id="clearTaskFilters">Clear</button>
+          </div>
+        </div>
+        <form id="taskForm" class="task-compact-row">
+          <input id="taskTitle" class="task-title-input" placeholder="Title" required />
+          <select id="taskType" class="task-inline-select" aria-label="Task type">
+            <option>Assignment</option>
+            <option>Project</option>
+            <option>Test</option>
+          </select>
+          <select id="taskPriority" class="task-inline-select" aria-label="Importance level">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+          </select>
+          <label class="icon-field" for="taskDue" title="Pick date" aria-label="Pick date">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2zm11 8H6v10h12V10z"></path>
+            </svg>
+            <input id="taskDue" type="date" required />
+          </label>
+          <input id="taskEstimate" class="task-hours-input" type="number" min="0" step="0.5" placeholder="h" aria-label="Estimated hours" />
+          <label class="icon-file-btn" for="taskPhoto" title="Attach photo" aria-label="Attach photo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16.5 6.5l1.4 1.4-7.8 7.8a3 3 0 11-4.2-4.2l9.2-9.2a5 5 0 117.1 7.1l-9.9 9.9a7 7 0 11-9.9-9.9l8.5-8.5 1.4 1.4-8.5 8.5a5 5 0 107.1 7.1l9.9-9.9a3 3 0 10-4.2-4.2l-9.2 9.2a1 1 0 001.4 1.4l7.8-7.8z"></path>
+            </svg>
+            <input id="taskPhoto" type="file" accept="image/*" />
+          </label>
+          <button type="submit" class="icon-submit-btn" title="Add task" aria-label="Add task">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12l18-9-5 18-4-7-9-2z"></path>
+            </svg>
+          </button>
+        </form>
+        <ul id="taskList" class="list"></ul>
+      </section>
+
+      <section class="card panel habits">
+        <div class="panel-head">
+          <h2>Daily Habits</h2>
+          <p>Build streak momentum every day</p>
+        </div>
+        <form id="habitForm" class="row">
+          <input id="habitTitle" placeholder="New habit" required style="flex:1;min-width:120px" />
+          <button type="submit" class="icon-submit-btn" title="Add habit" aria-label="Add habit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l18-9-5 18-4-7-9-2z"></path></svg>
+          </button>
+        </form>
+        <ul id="habitList" class="list"></ul>
+      </section>
+
+      <section class="card panel courses">
+        <div class="panel-head">
+          <h2>Courses</h2>
+          <p>Add courses, then mark them complete</p>
+        </div>
+        <form id="courseForm" class="row">
+          <input id="courseTitle" placeholder="Course name" required style="flex:1;min-width:120px" />
+          <button type="submit" class="icon-submit-btn" title="Add course" aria-label="Add course">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l18-9-5 18-4-7-9-2z"></path></svg>
+          </button>
+        </form>
+        <ul id="courseList" class="list"></ul>
+      </section>
+
+      <section class="card panel personal">
+        <div class="panel-head panel-head-row">
+          <div>
+            <h2>Personal Projects/Ideas</h2>
+            <p>Capture side builds and launch tracks</p>
+          </div>
+          <button type="button" id="personalFilterToggle" class="icon-btn" aria-label="Filter personal projects">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"></path></svg>
+          </button>
+        </div>
+        <div id="personalFilterPanel" class="filter-panel hidden">
+          <div class="row">
+            <select id="personalFilterStatus" aria-label="Filter by status">
+              <option value="All">All</option>
+              <option value="Idea">Idea</option>
+              <option value="Building">Building</option>
+              <option value="Launched">Launched</option>
+            </select>
+            <button type="button" id="clearPersonalFilters">Clear</button>
+          </div>
+        </div>
+        <form id="personalIdeaForm" class="row">
+          <input id="personalIdeaTitle" placeholder="Idea title" required style="flex:1;min-width:120px" />
+          <select id="personalIdeaStatus">
+            <option>Idea</option>
+            <option>Building</option>
+            <option>Launched</option>
+          </select>
+          <button type="submit" class="icon-submit-btn" title="Add idea" aria-label="Add idea">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l18-9-5 18-4-7-9-2z"></path></svg>
+          </button>
+        </form>
+        <ul id="personalIdeaList" class="list"></ul>
+      </section>
+
+      <section class="card panel analytics">
+        <div class="panel-head">
+          <h2>Analytics Arena</h2>
+          <p>Pie split + weekly XP bars</p>
+        </div>
+
+        <div class="analytics-top">
+          <div class="pie-wrap">
+            <div id="pieChart" class="pie-chart" aria-label="Progress pie chart"></div>
+            <div class="pie-legend">
+              <div><span class="dot dot-a"></span> Tasks <strong id="pieTasks">0%</strong></div>
+              <div><span class="dot dot-b"></span> Habits <strong id="pieHabits">0%</strong></div>
+              <div><span class="dot dot-c"></span> Courses <strong id="pieCourses">0%</strong></div>
+            </div>
+          </div>
+
+          <div class="weekly-panel">
+            <div class="metric-grid">
+              <div class="metric"><span>Tasks Completed</span><strong id="weeklyTasks">0</strong></div>
+              <div class="metric"><span>Habits Completed</span><strong id="weeklyHabits">0</strong></div>
+              <div class="metric"><span>Courses Completed</span><strong id="weeklyCourses">0</strong></div>
+            </div>
+            <div class="mini-chart" id="miniChart"></div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-head">
+              <h3>Notes</h3>
+              <p>Quick brain dump</p>
+            </div>
+            <form id="noteForm" class="row">
+              <input id="noteText" placeholder="Type anything..." required />
+              <button type="submit" class="mini-btn">Add</button>
+            </form>
+            <ul id="noteList" class="notes-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="whiteboardOverlay" class="whiteboard-overlay hidden" aria-hidden="true">
+    <div class="whiteboard-shell">
+      <header class="whiteboard-header">
+        <div>
+          <h2 id="wbTitle">Idea Board</h2>
+          <p id="wbSaveStatus">Saved</p>
+        </div>
+        <button type="button" id="wbCloseBtn" class="icon-btn" aria-label="Close whiteboard">✕</button>
+      </header>
+      <div class="whiteboard-body">
+        <aside class="whiteboard-toolbar">
+          <button type="button" class="wb-tool-btn active" data-tool="select" title="Select/Move">↔</button>
+          <button type="button" class="wb-tool-btn" data-tool="draw" title="Pen">✎</button>
+          <button type="button" class="wb-tool-btn" data-tool="erase" title="Eraser">▢</button>
+          <button type="button" class="wb-tool-btn" data-tool="text" title="Text">T</button>
+          <button type="button" class="wb-tool-btn" data-tool="link" title="Link">🔗</button>
+          <button type="button" id="wbImageBtn" class="wb-tool-btn" title="Add file">📎</button>
+          <button type="button" id="wbDeleteBtn" class="wb-tool-btn" title="Delete selected">⌫</button>
+          <button type="button" id="wbPanBtn" class="wb-tool-btn" data-tool="pan" title="Pan">✋</button>
+          <button type="button" id="wbUndoBtn" class="wb-tool-btn" title="Undo">↶</button>
+          <button type="button" id="wbRedoBtn" class="wb-tool-btn" title="Redo">↷</button>
+          <div class="wb-zoom-controls">
+            <button type="button" id="wbZoomOut" class="wb-tool-btn" title="Zoom out">−</button>
+            <button type="button" id="wbZoomReset" class="wb-tool-btn" title="Reset zoom">100%</button>
+            <button type="button" id="wbZoomIn" class="wb-tool-btn" title="Zoom in">+</button>
+          </div>
+        </aside>
+        <section class="whiteboard-stage-wrap">
+          <div id="whiteboardStage" class="whiteboard-stage"></div>
+        </section>
+      </div>
+      <input id="wbImageInput" type="file" accept="image/*,.pdf,.ppt,.pptx,.doc,.docx,.txt,.csv" class="hidden" />
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/konva@9/konva.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+  <script src="firebase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
